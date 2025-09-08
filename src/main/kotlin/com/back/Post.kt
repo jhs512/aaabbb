@@ -3,7 +3,6 @@ package com.back
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
-import org.springframework.cglib.core.Local
 import java.time.LocalDateTime
 
 @Entity
@@ -17,6 +16,12 @@ class Post(
         lateinit var attrRepository: PostAttrRepository
     }
 
+    @delegate:Transient
+    val titleAttr by lazy {
+        attrRepository.findBySubjectAndName(this, "title")
+            ?: PostAttr(0, this, "title", "")
+    }
+
     val title: String
-        get() = attrRepository.findBySubjectAndName(this, "title")?.value ?: ""
+        get() = titleAttr.value
 }
